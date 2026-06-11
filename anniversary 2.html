@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>記念日デート</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Koto Mincho', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .page {
+    display: none;
+    min-height: 100vh;
+    width: 100%;
+    padding: 40px 24px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .page.active { display: flex; }
+
+  /* Page 1 */
+  #page1 { background: linear-gradient(160deg, #fff9e6, #fff3cd); }
+  #page1 .emojis {
+    font-size: 48px;
+    letter-spacing: 8px;
+    margin-bottom: 28px;
+    animation: bounce 2s ease-in-out infinite;
+  }
+  @keyframes bounce {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  #page1 h1 {
+    font-size: 26px;
+    font-weight: 700;
+    color: #4a4a4a;
+    text-align: center;
+    line-height: 1.6;
+    margin-bottom: 48px;
+  }
+  .btn-row {
+    display: flex;
+    flex-direction: row;
+    gap: 20px;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    max-width: 320px;
+  }
+  .btn-yes {
+    background: #ff6b9d;
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    padding: 16px 44px;
+    font-size: 20px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(255,107,157,0.4);
+    transition: transform 0.1s;
+    flex-shrink: 0;
+  }
+  .btn-yes:active { transform: scale(0.96); }
+  .btn-no {
+    background: #b0bec5;
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    padding: 16px 44px;
+    font-size: 20px;
+    font-weight: 700;
+    cursor: pointer;
+    position: static;
+    user-select: none;
+    -webkit-user-select: none;
+    flex-shrink: 0;
+  }
+  .btn-no.escaped {
+    position: fixed;
+    z-index: 100;
+  }
+
+  /* Pages */
+  #page2 { background: #e8f5e9; }
+  #page3 { background: #dbeafe; }
+  #page4 { background: #fde7ef; }
+  #page5 { background: linear-gradient(135deg, #ffb74d, #fff176); }
+
+  .card {
+    background: rgba(255,255,255,0.82);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-radius: 24px;
+    padding: 32px 24px;
+    width: 100%;
+    max-width: 400px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+  }
+  .card h2 {
+    font-size: 20px;
+    font-weight: 700;
+    color: #333;
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  label {
+    display: block;
+    font-size: 14px;
+    color: #555;
+    font-weight: 600;
+    margin-bottom: 6px;
+    margin-top: 16px;
+  }
+  label:first-of-type { margin-top: 0; }
+  input[type="date"], input[type="time"], textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 2px solid #e0e0e0;
+    border-radius: 12px;
+    font-size: 16px;
+    font-family: inherit;
+    color: #333;
+    background: #fff;
+    -webkit-appearance: none;
+    appearance: none;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  input[type="date"]:focus,
+  input[type="time"]:focus,
+  textarea:focus { border-color: #ff6b9d; }
+  textarea { resize: none; height: 120px; line-height: 1.6; }
+
+  .btn-next, .btn-send {
+    display: block;
+    width: 100%;
+    margin-top: 28px;
+    padding: 16px;
+    background: #ff6b9d;
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(255,107,157,0.35);
+    transition: transform 0.1s;
+  }
+  .btn-next:active, .btn-send:active { transform: scale(0.97); }
+
+  .food-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .food-btn {
+    padding: 16px 8px;
+    background: rgba(255,255,255,0.85);
+    border: 2px solid transparent;
+    border-radius: 16px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #333;
+    cursor: pointer;
+    transition: border-color 0.15s, transform 0.1s;
+    text-align: center;
+    line-height: 1.4;
+  }
+  .food-btn:active { transform: scale(0.95); }
+  .food-btn.selected { border-color: #60a5fa; background: #eff6ff; }
+
+  #naughty-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 999;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  #naughty-overlay.show { display: flex; }
+  #naughty-overlay p {
+    color: #fff;
+    font-size: 42px;
+    font-weight: 700;
+    text-align: center;
+    animation: popIn 0.3s ease-out;
+  }
+  @keyframes popIn {
+    0% { transform: scale(0.5); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .summary-item {
+    background: rgba(255,255,255,0.6);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 10px;
+  }
+  .summary-item .s-label { font-size: 12px; color: #777; font-weight: 600; }
+  .summary-item .s-value { font-size: 17px; color: #333; font-weight: 700; margin-top: 2px; }
+  .thank-you {
+    margin-top: 24px;
+    font-size: 20px;
+    font-weight: 700;
+    color: #e65100;
+    text-align: center;
+    animation: bounce 2s ease-in-out infinite;
+  }
+</style>
+</head>
+<body>
+
+<!-- PAGE 1 -->
+<div id="page1" class="page active">
+  <div class="emojis">🌞 🌻 🌝</div>
+  <h1>記念日のお祝い<br>いつ行く？</h1>
+  <div class="btn-row" id="btn-row">
+    <button class="btn-yes" onclick="goToPage(2)">YES 💕</button>
+    <button class="btn-no" id="btn-no">NO</button>
+  </div>
+</div>
+
+<!-- PAGE 2 -->
+<div id="page2" class="page">
+  <div class="card">
+    <h2>📅 日付と時間を選んで</h2>
+    <label>日付</label>
+    <input type="date" id="input-date">
+    <label>時間</label>
+    <input type="time" id="input-time">
+    <button class="btn-next" onclick="goPage2to3()">次へ →</button>
+  </div>
+</div>
+
+<!-- PAGE 3 -->
+<div id="page3" class="page">
+  <div class="card">
+    <h2>🍽️ 何が食べたい？</h2>
+    <div class="food-grid" id="food-grid">
+      <button class="food-btn" data-food="🍣 お寿司" onclick="selectFood(this)">🍣<br>お寿司</button>
+      <button class="food-btn" data-food="🍜 ラーメン" onclick="selectFood(this)">🍜<br>ラーメン</button>
+      <button class="food-btn" data-food="🍕 ピザ" onclick="selectFood(this)">🍕<br>ピザ</button>
+      <button class="food-btn" data-food="🥩 焼肉" onclick="selectFood(this)">🥩<br>焼肉</button>
+      <button class="food-btn" data-food="🍝 パスタ" onclick="selectFood(this)">🍝<br>パスタ</button>
+      <button class="food-btn" data-food="🌮 タコス" onclick="selectFood(this)">🌮<br>タコス</button>
+      <button class="food-btn" data-food="🍷 Wine Night" onclick="selectFood(this)">🍷<br>Wine Night</button>
+      <button class="food-btn" data-food="🍱 和食" onclick="selectFood(this)">🍱<br>和食</button>
+      <button class="food-btn" data-food="☕ カフェご飯" onclick="selectFood(this)">☕<br>カフェご飯</button>
+      <button class="food-btn" id="naughty-food-btn" onclick="triggerNaughty(this)">💕<br>俺</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 4 -->
+<div id="page4" class="page">
+  <div class="card">
+    <h2>💌 何か特別欲しいものある？</h2>
+    <textarea id="input-message" placeholder="自由に書いてね 💕"></textarea>
+    <button class="btn-send" onclick="submitForm()">送る 💌</button>
+  </div>
+</div>
+
+<!-- PAGE 5 -->
+<div id="page5" class="page">
+  <div class="card">
+    <h2>🎉 送信完了！</h2>
+    <div class="summary-item">
+      <div class="s-label">📅 日付</div>
+      <div class="s-value" id="summary-date"></div>
+    </div>
+    <div class="summary-item">
+      <div class="s-label">🕐 時間</div>
+      <div class="s-value" id="summary-time"></div>
+    </div>
+    <div class="summary-item">
+      <div class="s-label">🍽️ 食べたいもの</div>
+      <div class="s-value" id="summary-food"></div>
+    </div>
+    <div class="summary-item">
+      <div class="s-label">💌 メッセージ</div>
+      <div class="s-value" id="summary-message"></div>
+    </div>
+    <div class="thank-you">いつもありがとう 🌻</div>
+  </div>
+</div>
+
+<!-- Naughty overlay -->
+<div id="naughty-overlay">
+  <p>naughty 😏</p>
+</div>
+
+<!-- Hidden iframe + form for GAS submission -->
+<iframe id="hidden-iframe" name="hidden-iframe" style="display:none;"></iframe>
+<form id="gform" method="GET" target="hidden-iframe" style="display:none;">
+  <input type="hidden" name="date"    id="gf-date">
+  <input type="hidden" name="time"    id="gf-time">
+  <input type="hidden" name="food"    id="gf-food">
+  <input type="hidden" name="message" id="gf-message">
+</form>
+
+<script>
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbwfzQA7MpoE2RzxpKxe2qt6Oqoizo1eZZ4K-NxJDd_MPKZzMKu_Rh7o36kVzJL3sm1LSg/exec';
+
+// ===== PAGE NAVIGATION =====
+function goToPage(n) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page' + n).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// ===== NO BUTTON ESCAPE =====
+(function() {
+  const btn = document.getElementById('btn-no');
+  let escapeEnabled = false;
+  setTimeout(() => { escapeEnabled = true; }, 300);
+
+  function moveBtn() {
+    if (!escapeEnabled) return;
+    btn.classList.add('escaped');
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const bw = btn.offsetWidth  || 100;
+    const bh = btn.offsetHeight || 52;
+    const margin = 16;
+    const x = margin + Math.random() * (vw - bw - margin * 2);
+    const y = margin + Math.random() * (vh - bh - margin * 2);
+    btn.style.left = x + 'px';
+    btn.style.top  = y + 'px';
+  }
+
+  btn.addEventListener('mouseover', moveBtn);
+  btn.addEventListener('touchstart', function(e) {
+    e.preventDefault();
+    moveBtn();
+  }, { passive: false });
+  btn.addEventListener('click', function(e) {
+    e.preventDefault();
+    moveBtn();
+  });
+})();
+
+// ===== PAGE 2 → 3 =====
+function goPage2to3() {
+  const d = document.getElementById('input-date').value;
+  const t = document.getElementById('input-time').value;
+  if (!d) { alert('日付を選んでね 📅'); return; }
+  if (!t) { alert('時間を選んでね 🕐'); return; }
+  goToPage(3);
+}
+
+// ===== FOOD SELECTION =====
+let selectedFood = '';
+
+function selectFood(el) {
+  selectedFood = el.dataset.food;
+  document.querySelectorAll('.food-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  setTimeout(() => goToPage(4), 280);
+}
+
+function triggerNaughty(el) {
+  const overlay = document.getElementById('naughty-overlay');
+  overlay.classList.add('show');
+  setTimeout(() => {
+    overlay.classList.remove('show');
+    el.remove();
+  }, 1800);
+}
+
+// ===== SUBMIT via GAS =====
+function submitForm() {
+  const date    = document.getElementById('input-date').value;
+  const time    = document.getElementById('input-time').value;
+  const message = document.getElementById('input-message').value.trim();
+
+  if (!selectedFood) { alert('食べたいものを選んでね 🍽️'); return; }
+
+  const dateDisplay = date ? new Date(date + 'T00:00:00').toLocaleDateString('ja-JP', {
+    year: 'numeric', month: 'long', day: 'numeric'
+  }) : date;
+
+  // Show completion page immediately
+  document.getElementById('summary-date').textContent    = dateDisplay || date;
+  document.getElementById('summary-time').textContent    = time;
+  document.getElementById('summary-food').textContent    = selectedFood;
+  document.getElementById('summary-message').textContent = message || '（なし）';
+  goToPage(5);
+
+  // Submit to GAS via hidden iframe (GET request, no CORS issue)
+  const form = document.getElementById('gform');
+  form.action = GAS_URL;
+  document.getElementById('gf-date').value    = date;
+  document.getElementById('gf-time').value    = time;
+  document.getElementById('gf-food').value    = selectedFood;
+  document.getElementById('gf-message').value = message;
+  form.submit();
+}
+</script>
+</body>
+</html>
